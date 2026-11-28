@@ -18,3 +18,6 @@ __pycache__/
 /审美裁判.ico
 launcher/webview2_pkg/
 launcher/_render/
+
+# 社交平台配图素材
+docs/xhs/
