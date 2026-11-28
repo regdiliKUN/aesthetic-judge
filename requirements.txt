@@ -1,0 +1,8 @@
+# torch / torchvision 请按显卡单独安装（setup.ps1 默认装 CUDA 12.8 版），见 README
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+httpx>=0.27
+pillow>=10.4
+numpy>=1.26
+open_clip_torch>=2.26

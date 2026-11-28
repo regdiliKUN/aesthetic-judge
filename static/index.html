@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>审美裁判</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{
+  --bg:#0b1020; --bg2:#0e1428; --panel:#131a30; --panel2:#18213c; --raise:#1e2846;
+  --line:#25304f; --line2:#2f3b60;
+  --ink:#e9ecf4; --ink2:#b8bfd3; --mute:#7f89a6;
+  --gold:#efc261; --gold2:#d89b3c; --goldsoft:rgba(239,194,97,.12);
+  --fatal:#ff5c6c; --sev:#ff8a4c; --mid:#f2c14e; --low:#8792b0; --good:#46c98d;
+  --r:14px; --r2:10px;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  --font:"Microsoft YaHei UI","PingFang SC","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(1200px 700px at 70% -10%,#1a2347 0%,transparent 60%),var(--bg);
+  color:var(--ink);font:14.5px/1.65 var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
+::selection{background:rgba(239,194,97,.35)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2a3558;border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:#3a4775;background-clip:padding-box;border:2px solid transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:232px 1fr;height:100vh}
+
+/* ---------- 侧栏 ---------- */
+aside{background:linear-gradient(180deg,#10172d,#0b1020);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:20px 14px}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 22px}
+.brand img{width:40px;height:40px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+.brand b{font-size:18px;letter-spacing:2px}
+.brand small{display:block;font-size:11px;color:var(--mute);letter-spacing:1px;font-weight:normal}
+nav{display:flex;flex-direction:column;gap:4px}
+nav button{display:flex;align-items:center;gap:12px;border:0;background:transparent;color:var(--ink2);padding:11px 14px;border-radius:var(--r2);cursor:pointer;text-align:left;font-size:14.5px;transition:background .15s,color .15s}
+nav button svg{width:19px;height:19px;flex:none;opacity:.8}
+nav button:hover{background:rgba(255,255,255,.04);color:var(--ink)}
+nav button.on{background:linear-gradient(90deg,var(--goldsoft),rgba(239,194,97,.03));color:var(--gold);box-shadow:inset 3px 0 0 var(--gold)}
+nav button.on svg{opacity:1}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+.lbl{font-size:11.5px;color:var(--mute);letter-spacing:1px;margin:0 0 6px 2px}
+.seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{flex:1;border:0;background:transparent;color:var(--ink2);padding:6px 8px;border-radius:7px;cursor:pointer;font-size:13px;white-space:nowrap;transition:all .15s}
+.seg button.on{background:var(--raise);color:var(--gold);box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 2px 8px rgba(0,0,0,.3)}
+.health{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--ink2);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.health div{display:flex;align-items:center;gap:8px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--low);flex:none}
+.dot.ok{background:var(--good);box-shadow:0 0 8px var(--good)}.dot.bad{background:var(--fatal)}
+
+/* ---------- 主区 ---------- */
+main{overflow:auto;padding:26px 30px 40px}
+.page{display:none;max-width:1500px;margin:0 auto;animation:fade .25s ease}.page.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}
+.ph h2{margin:0;font-size:22px;letter-spacing:1px}
+.ph p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow)}
+.card+.card{margin-top:16px}
+.card h3{margin:0 0 12px;font-size:15px;display:flex;align-items:center;gap:8px}
+.card h3 .sub{font-weight:normal}
+.sub{color:var(--mute);font-size:12.5px}
+.grid{display:grid;grid-template-columns:minmax(360px,0.82fr) 1.18fr;gap:20px;align-items:start}
+@media(max-width:1100px){.grid{grid-template-columns:1fr}}
+.sticky{position:sticky;top:0}
+
+input[type=text],input[type=password],textarea,select{width:100%;padding:10px 12px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus,select:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(239,194,97,.12)}
+input::placeholder,textarea::placeholder{color:#5d6786}
+textarea{min-height:84px;resize:vertical}
+.field{margin-top:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:10px 18px;cursor:pointer;font-weight:600;letter-spacing:1px;
+  background:linear-gradient(180deg,#f6d27c,#d99c3d);color:#2a1a04;box-shadow:0 6px 18px rgba(217,156,61,.25),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .1s,filter .15s}
+.btn:hover{filter:brightness(1.06)}.btn:active{transform:translateY(1px)}
+.btn:disabled{filter:grayscale(.6) brightness(.7);cursor:default}
+.btn.ghost{background:transparent;color:var(--ink2);border:1px solid var(--line2);box-shadow:none;font-weight:500}
+.btn.ghost:hover{color:var(--gold);border-color:var(--gold2)}
+.btn.block{width:100%;padding:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* 放图区 */
+.drop{position:relative;border:1.5px dashed var(--line2);border-radius:var(--r);min-height:300px;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;
+  background:repeating-conic-gradient(#121a30 0 25%,#0f1629 0 50%) 0 0/22px 22px;transition:border-color .15s}
+.drop:hover,.drop.hover{border-color:var(--gold2)}
+.drop .ph-in{text-align:center;color:var(--mute);pointer-events:none}
+.drop .ph-in svg{width:54px;height:54px;color:var(--gold);opacity:.85;margin-bottom:10px}
+.drop .ph-in b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.drop img{display:none;max-width:100%;max-height:62vh;object-fit:contain}
+.drop.has img{display:block}.drop.has .ph-in{display:none}
+.drop .swap{position:absolute;right:10px;bottom:10px;display:none;font-size:12px;background:rgba(10,14,28,.75);backdrop-filter:blur(6px);border:1px solid var(--line2);border-radius:8px;padding:4px 10px;color:var(--ink2)}
+.drop.has .swap{display:block}
+.progress{height:4px;background:var(--bg2);border-radius:4px;overflow:hidden;margin-top:12px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold2),var(--gold));box-shadow:0 0 10px var(--gold);transition:width .35s}
+#log{font:12px/1.6 Consolas,"Microsoft YaHei UI",monospace;color:var(--mute);max-height:130px;overflow:auto;white-space:pre-wrap;margin-top:8px}
+#log:empty{display:none}
+
+/* 结果 */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:560px;color:var(--mute)}
+.empty img{width:120px;height:120px;opacity:.9;margin-bottom:16px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.5))}
+.empty b{color:var(--ink);font-size:17px;margin-bottom:6px}
+.hero{display:grid;grid-template-columns:200px 1fr;gap:22px;align-items:center}
+.gauge{position:relative;width:200px;height:200px}
+.gauge svg{width:100%;height:100%}
+.gauge .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:6px}
+.gauge .num b{font-size:50px;line-height:1;font-weight:700;letter-spacing:-1px;background:linear-gradient(180deg,#fff2cc,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.gauge .num span{font-size:13px;color:var(--gold);margin-top:6px;letter-spacing:2px}
+.gauge .num small{font-size:11px;color:var(--mute)}
+.verdict{font-size:17px;line-height:1.6;margin:0 0 8px;font-weight:600}
+.minis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.mini{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.mini span{display:block;font-size:11.5px;color:var(--mute)}
+.mini b{font-size:20px}
+.mini em{font-style:normal;font-size:11px;color:var(--mute);margin-left:4px}
+.syc{display:flex;gap:14px;align-items:flex-start;margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
+.syc .meter{flex:none;width:120px}
+.syc .bar{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--good),var(--mid) 50%,var(--fatal));position:relative;margin-top:6px}
+.syc .bar i{position:absolute;top:-4px;width:4px;height:14px;border-radius:2px;background:#fff;box-shadow:0 0 6px #fff}
+.syc ul{margin:0;padding-left:16px;font-size:13px;color:var(--ink2)}
+.dims{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px}
+.dim{display:grid;grid-template-columns:78px 1fr 34px;gap:10px;align-items:center;font-size:13px;cursor:pointer}
+.dim .t{height:7px;background:var(--bg2);border-radius:6px;overflow:hidden}
+.dim .t i{display:block;height:100%;border-radius:6px}
+.dim b{text-align:right;font-size:13px}
+.fixes{counter-reset:f;display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.fixes li{counter-increment:f;display:grid;grid-template-columns:30px 1fr;gap:12px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.fixes li::before{content:counter(f);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#2a1a04;background:linear-gradient(180deg,#f6d27c,#d99c3d)}
+.fixes b{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:rgba(70,201,141,.1);border:1px solid rgba(70,201,141,.3);color:#9fe6c4;border-radius:20px;padding:4px 12px;font-size:13px}
+details.sec{border-top:1px solid var(--line);padding:10px 0 4px}
+details.sec:first-of-type{border-top:0}
+details.sec summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:4px 0;font-weight:600}
+details.sec summary::-webkit-details-marker{display:none}
+details.sec summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);transition:transform .15s;margin-right:2px}
+details.sec[open] summary::before{transform:rotate(45deg)}
+details.sec summary .sc{color:var(--gold);font-variant-numeric:tabular-nums}
+details.sec summary .sub{font-weight:normal;margin-left:auto;text-align:right;max-width:60%}
+.item{position:relative;margin:10px 0;padding:12px 14px 10px 16px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c,var(--low))}
+.item.rej{opacity:.45}.item.rej .main{text-decoration:line-through}
+.item .main{font-weight:600}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:6px;margin-right:8px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.iid{font-size:11px;color:var(--mute);margin-right:6px}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:6px;font-size:13px;color:var(--ink2)}
+.meta span{color:var(--mute);font-size:12px}
+.flag{font-size:12.5px;color:var(--sev);margin-top:4px}
+.fb{display:flex;gap:6px;margin-top:8px;align-items:center}
+.fb button{font-size:12px;border:1px solid var(--line2);background:transparent;color:var(--mute);border-radius:7px;padding:2px 10px;cursor:pointer;transition:all .12s}
+.fb button:hover{color:var(--ink)}
+.fb button.on.agree{background:rgba(70,201,141,.16);color:var(--good);border-color:var(--good)}
+.fb button.on.disagree{background:rgba(255,92,108,.14);color:var(--fatal);border-color:var(--fatal)}
+.fb input{flex:1;padding:4px 10px;font-size:12.5px;border-radius:7px;background:var(--bg);border:1px solid var(--line);color:var(--ink);outline:none}
+.fb input:focus{border-color:var(--gold2)}
+.ov{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13.5px}
+.ov span{color:var(--mute)}
+table.st{border-collapse:collapse;width:100%;font-size:13px}
+table.st td{padding:5px 0;border-bottom:1px solid var(--line)}table.st td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.range{display:flex;align-items:center;gap:14px}
+.range input{flex:1;accent-color:var(--gold)}
+.range b{font-size:26px;color:var(--gold);min-width:44px;text-align:right}
+
+/* 图库 */
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.th{position:relative;border-radius:12px;overflow:hidden;cursor:pointer;background:var(--panel);border:1px solid var(--line);transition:transform .15s,border-color .15s;aspect-ratio:1}
+.th:hover{transform:translateY(-2px);border-color:var(--gold2)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th .ov2{position:absolute;inset:auto 0 0 0;padding:26px 10px 8px;background:linear-gradient(transparent,rgba(5,8,18,.92));display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px}
+.badge{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:0 6px;color:var(--ink2)}
+.badge.g{color:var(--gold);border-color:rgba(239,194,97,.35)}
+
+/* 二选一 */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pick{position:relative;border-radius:var(--r);overflow:hidden;background:repeating-conic-gradient(#121a30 0 25%,#0f1629 0 50%) 0 0/22px 22px;border:2px solid var(--line);cursor:pointer;height:64vh;display:flex;align-items:center;justify-content:center;transition:border-color .15s,transform .15s}
+.pick:hover{border-color:var(--gold);transform:translateY(-2px)}
+.pick img{max-width:100%;max-height:100%;object-fit:contain}
+.pick .go{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);opacity:0;transition:opacity .15s}
+.pick:hover .go{opacity:1}
+.kbd{display:inline-block;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 6px;font-size:12px;color:var(--ink2)}
+.form2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:1100px){.form2{grid-template-columns:1fr}}
+label.f{display:block;margin:14px 0 6px;color:var(--ink2);font-size:13px}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat3 div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat3 b{display:block;font-size:22px;color:var(--gold)}.stat3 span{font-size:12px;color:var(--mute)}
+.toast{position:fixed;right:24px;bottom:24px;background:var(--raise);border:1px solid var(--line2);border-left:3px solid var(--gold);border-radius:10px;padding:10px 16px;box-shadow:var(--shadow);font-size:13.5px;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none;max-width:420px}
+.toast.show{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand"><img src="/logo_small.png" alt=""><div><b>审美裁判</b><small>AESTHETIC JUDGE</small></div></div>
+  <nav>
+    <button data-p="judge" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="2.5"/></svg>评审</button>
+    <button data-p="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>图库</button>
+    <button data-p="pair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="8" height="14" rx="1.5"/><rect x="13.5" y="5" width="8" height="14" rx="1.5"/><path d="m15.5 12 2 2 3-4"/></svg>二选一训练</button>
+    <button data-p="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>设置</button>
+  </nav>
+  <div class="side-foot">
+    <div><div class="lbl">分析引擎</div><div class="seg" id="engSeg"><button data-v="local">本地离线</button><button data-v="deepseek">DeepSeek</button></div></div>
+    <div class="health" id="status"></div>
+  </div>
+</aside>
+
+<main>
+<!-- ============ 评审 ============ -->
+<section class="page on" id="p-judge">
+  <div class="ph"><div><h2>评审</h2><p>盲评 · 先挑错再说优点 · 每条都要有位置和证据</p></div>
+    <div><div class="lbl">评审深度</div><div class="seg" id="modeSeg" style="width:220px"><button data-v="brief" class="on">简略</button><button data-v="detailed">详细</button></div></div></div>
+  <div class="grid">
+    <div class="sticky">
+      <div class="card">
+        <div class="drop" id="drop">
+          <div class="ph-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/><path d="M12 8.8V6M15.2 12H18"/></svg>
+            <b>拖入图片</b>点击选择文件，或直接 Ctrl+V 粘贴</div>
+          <img id="preview" alt="">
+          <span class="swap">点击或拖入以替换</span>
+          <input type="file" id="file" accept="image/*" hidden>
+        </div>
+        <div class="field"><input type="text" id="url" placeholder="或粘贴网络图片地址 / 网页地址（自动取主图）"></div>
+        <div class="field"><input type="text" id="ctx" placeholder="可选 · 作品背景：只写用途/阶段，例如“手办分件图，头部单独做”"></div>
+        <div class="field"><button class="btn block" id="go">开始评审</button></div>
+        <div class="progress"><i id="bar"></i></div>
+        <div id="log"></div>
+        <div id="hint" class="sub" style="margin-top:6px"></div>
+      </div>
+      <div class="card" id="rateCard" style="display:none">
+        <h3>你的评判 <span class="sub">— 用来学习你的口味</span></h3>
+        <div class="range"><input type="range" id="myScore" min="1" max="10" step="0.5" value="5"><b id="myScoreV">5</b></div>
+        <div class="field"><textarea id="myComment" placeholder="可选：你觉得裁判哪里不对、你看重什么"></textarea></div>
+        <div class="row" style="margin-top:10px"><button class="btn" id="submitFb">提交反馈</button><span id="fbMsg" class="sub"></span></div>
+        <div class="sub" style="margin-top:8px">右侧逐条的「同意 / 不同意 / 补充」会一起提交，只评有把握的即可。</div>
+      </div>
+    </div>
+    <div id="result">
+      <div class="card empty"><img src="/logo.png" alt=""><b>等待一张图</b><div>简略模式约十几秒；详细模式会做 8 个维度 + 4 块局部放大 + 反谄媚终审。</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 图库 ============ -->
+<section class="page" id="p-library">
+  <div class="ph"><div><h2>图库</h2><p>所有评过、导入过的图。点开可看评语或补评。</p></div>
+    <div class="row"><span class="sub" id="libCount"></span><select id="sort" style="width:auto"><option value="created">最新加入</option><option value="personal">你的口味预测</option><option value="laion">大众美学分</option><option value="judge">裁判分</option><option value="user">你的打分</option></select></div></div>
+  <div class="card" style="margin-bottom:18px">
+    <h3>批量喂图 <span class="sub">— 导入本地文件夹，只算数值分，不调大模型，很快</span></h3>
+    <div class="row"><input type="text" id="folder" placeholder="例如 E:\参考图\好图" style="flex:1;min-width:260px"><label class="sub"><input type="checkbox" id="recur" checked> 含子文件夹</label><button class="btn" id="importBtn">导入</button></div>
+    <div class="progress"><i id="bar2"></i></div><div id="log2" class="sub" style="margin-top:6px"></div>
+  </div>
+  <div class="lib" id="lib"></div>
+</section>
+
+<!-- ============ 二选一 ============ -->
+<section class="page" id="p-pair">
+  <div class="ph"><div><h2>二选一训练</h2><p>凭直觉点更好的那张，不用想几分。系统会优先挑它最拿不准的两张给你。快捷键 <span class="kbd">←</span> <span class="kbd">→</span> 选择，<span class="kbd">空格</span> 跳过。</p></div>
+    <div class="row"><span id="pairMsg" class="sub"></span><button class="btn ghost" id="pskip">跳过</button><button class="btn ghost" id="ptie">差不多</button></div></div>
+  <div class="pair">
+    <div class="pick" id="pka"><img id="pa" alt=""><span class="btn go">选这张</span></div>
+    <div class="pick" id="pkb"><img id="pb" alt=""><span class="btn go">选这张</span></div>
+  </div>
+</section>
+
+<!-- ============ 设置 ============ -->
+<section class="page" id="p-settings">
+  <div class="ph"><div><h2>设置</h2><p>引擎配置、你的审美偏好、学习状态</p></div></div>
+  <div class="form2">
+    <div>
+      <div class="card">
+        <h3>本地离线引擎 <span class="sub">Ollama</span></h3>
+        <label class="f">Ollama 地址</label><input type="text" id="c_ollama_url">
+        <label class="f">视觉模型名（必须支持看图）</label><input type="text" id="c_ollama_model">
+      </div>
+      <div class="card">
+        <h3>DeepSeek 引擎 <span class="sub">OpenAI 兼容接口</span></h3>
+        <label class="f">接口地址 Base URL</label><input type="text" id="c_deepseek_base_url">
+        <label class="f">模型名（需支持图片输入）</label><input type="text" id="c_deepseek_model">
+        <label class="f">API Key <span class="sub" id="keyState"></span></label><input type="password" id="c_deepseek_api_key" autocomplete="off" placeholder="留空 = 不修改">
+        <label class="f">温度（越低越稳定，建议 0.2~0.4）</label><input type="text" id="c_temperature">
+        <div class="row" style="margin-top:14px"><button class="btn" id="saveCfg">保存设置</button><span id="cfgMsg" class="sub"></span></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>你的审美偏好</h3>
+        <div class="sub" style="margin-bottom:8px">会告诉裁判，但只影响权重和改进优先级，不会让它隐瞒缺点或抬分。</div>
+        <textarea id="c_taste_notes" style="min-height:140px" placeholder="例如：我更看重造型和结构的准确，对色彩宽容；讨厌过度磨皮和塑料感；喜欢克制的配色……"></textarea>
+        <div class="row" style="margin-top:12px"><button class="btn" id="saveTaste">保存偏好</button></div>
+      </div>
+      <div class="card">
+        <h3>学习状态</h3>
+        <div class="stat3" id="stat3"></div>
+        <div id="learn" class="sub" style="margin-top:12px"></div>
+        <div class="row" style="margin-top:12px"><button class="btn ghost" id="trainBtn">立即重新训练</button></div>
+        <div id="trainRep" class="sub" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=v=>v==null?'—':v;
+const SEVC={'致命':'var(--fatal)','严重':'var(--sev)','中等':'var(--mid)','轻微':'var(--low)'};
+let state={engine:'local',mode:'brief',file:null,cur:null,fb:{}};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3200);}
+
+// ---------- 导航 ----------
+$$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.p));
+function go(p){$$('nav button').forEach(x=>x.classList.toggle('on',x.dataset.p===p));
+  $$('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));
+  if(p==='library')loadLib(); if(p==='pair')loadPair(); if(p==='settings')loadStatus();}
+function seg(id,key,onchange){$$('#'+id+' button').forEach(b=>b.onclick=()=>{$$('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b));state[key]=b.dataset.v;onchange&&onchange(b.dataset.v);});}
+seg('engSeg','engine',v=>post('/api/config',{engine:v}).then(loadStatus));
+seg('modeSeg','mode');
+function setSeg(id,v){$$('#'+id+' button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));}
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(async r=>{if(!r.ok)throw new Error(await r.text());return r.json();});
+
+async function loadStatus(){
+  const s=await fetch('/api/status').then(r=>r.json());
+  state.engine=s.config.engine; setSeg('engSeg',s.config.engine);
+  const d=(o,n)=>`<div title="${esc(o.detail)}"><span class="dot ${o.ok?'ok':(o.wait?'':'bad')}"></span>${n}<span class="sub" style="margin-left:auto">${o.ok?'就绪':(o.wait?'加载中':'不可用')}</span></div>`;
+  $('#status').innerHTML=d(s.local,'本地模型')+d(s.deepseek,'DeepSeek')+d({ok:s.scorer.loaded,wait:!s.scorer.loaded&&!s.scorer.error,detail:s.scorer.error||'CLIP 美学打分器'},'数值打分器');
+  for(const k of ['ollama_url','ollama_model','deepseek_base_url','deepseek_model','temperature','taste_notes']){const el=$('#c_'+k);if(el&&document.activeElement!==el)el.value=s.config[k]??'';}
+  $('#keyState').textContent=s.config.deepseek_key_set?'· 已设置':'· 未设置';
+  const c=s.counts,h=s.head,cal=s.calibration;
+  $('#stat3').innerHTML=`<div><b>${c.images}</b><span>图库</span></div><div><b>${c.ratings}</b><span>你的打分</span></div><div><b>${c.pairs}</b><span>二选一</span></div>`;
+  $('#learn').innerHTML=(h?`个人口味模型：已训练（${h.n_ratings} 个打分 + ${h.n_pairs} 次对比）`:'个人口味模型：未训练（至少 3 条打分或二选一）')+'<br>'+
+   (cal?`裁判 vs 你：平均偏差 ${cal.bias>0?'+':''}${cal.bias} 分，平均差距 ${cal.mae}（${cal.n} 张）。正数表示裁判比你打得高。`:'校准：至少 3 张同时有裁判分和你的分后显示')+`<br>逐条反馈 ${c.item_feedback} 条`;
+  if(!s.scorer.loaded&&!s.scorer.error)setTimeout(loadStatus,4000);
+}
+loadStatus();
+window.addEventListener('load',()=>{const m=location.hash.match(/^#img=([0-9a-f]{40})$/);if(m)openLib(m[1]);});
+
+// ---------- 输入 ----------
+const drop=$('#drop');
+drop.onclick=()=>$('#file').click();
+$('#file').onchange=e=>setFile(e.target.files[0]);
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('hover')};drop.ondragleave=()=>drop.classList.remove('hover');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('hover');const f=e.dataTransfer.files[0];if(f)setFile(f);else{const u=e.dataTransfer.getData('text/uri-list')||e.dataTransfer.getData('text');if(u){$('#url').value=u;state.file=null;showPreview(u);}}};
+document.addEventListener('paste',e=>{const it=[...e.clipboardData.items].find(i=>i.type.startsWith('image/'));if(it){setFile(it.getAsFile());go('judge');}});
+function showPreview(src){const img=$('#preview');img.onload=()=>drop.classList.add('has');img.onerror=()=>drop.classList.remove('has');img.src=src;}
+function setFile(f){if(!f)return;state.file=f;$('#url').value='';showPreview(URL.createObjectURL(f));$('#hint').textContent=f.name||'粘贴的图片';}
+$('#url').oninput=()=>{state.file=null;$('#hint').textContent='';};
+
+async function stream(url,body,onEv){
+  const r=await fetch(url,{method:'POST',body});
+  if(!r.ok)throw new Error(await r.text());
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+  for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+    let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i);buf=buf.slice(i+1);if(line.trim())onEv(JSON.parse(line));}}
+}
+function runAnalyze(url,fd){
+  const btn=$('#go');btn.disabled=true;btn.textContent='评审中…';$('#log').textContent='';$('#bar').style.width='3%';
+  const t0=Date.now(),log=m=>{$('#log').textContent+=`[${((Date.now()-t0)/1000).toFixed(0).padStart(3)}s] ${m}\n`;$('#log').scrollTop=1e9;};
+  stream(url,fd,ev=>{
+    if(ev.type==='progress'){log(ev.msg);if(ev.total)$('#bar').style.width=(5+90*(ev.done||0)/ev.total)+'%';}
+    if(ev.type==='meta'&&ev.scorer_error)log('打分器不可用：'+ev.scorer_error);
+    if(ev.type==='error'){log('✖ '+ev.msg);toast(ev.msg);}
+    if(ev.type==='result'){$('#bar').style.width='100%';log(`完成，用时 ${((Date.now()-t0)/1000).toFixed(0)} 秒`);show(ev.data,{});}
+  }).catch(e=>{log('✖ '+e.message);}).finally(()=>{btn.disabled=false;btn.textContent='开始评审';loadStatus();});
+}
+$('#go').onclick=()=>{
+  const fd=new FormData();fd.append('mode',state.mode);fd.append('engine',state.engine);fd.append('context',$('#ctx').value);
+  if(state.file)fd.append('file',state.file,state.file.name||'paste.png');
+  else if($('#url').value.trim())fd.append('url',$('#url').value.trim());
+  else{toast('先拖入一张图，或填写图片网址');return;}
+  runAnalyze('/api/analyze',fd);
+};
+
+// ---------- 结果 ----------
+function gauge(score){
+  const v=score==null?0:Math.max(0,Math.min(10,score))/10, R=82, C=100, a0=135, sw=270;
+  const pt=a=>[C+R*Math.cos(a*Math.PI/180),C+R*Math.sin(a*Math.PI/180)];
+  const arc=(a,b)=>{const[x0,y0]=pt(a),[x1,y1]=pt(b);return `M${x0} ${y0} A${R} ${R} 0 ${(b-a)>180?1:0} 1 ${x1} ${y1}`;};
+  let ticks='';for(let k=0;k<=10;k++){const a=a0+sw*k/10,[x0,y0]=[C+(R+13)*Math.cos(a*Math.PI/180),C+(R+13)*Math.sin(a*Math.PI/180)],[x1,y1]=[C+(R+(k%5?18:22))*Math.cos(a*Math.PI/180),C+(R+(k%5?18:22))*Math.sin(a*Math.PI/180)];
+    ticks+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${k/10<=v+1e-6?'#f3cf7a':'#38446c'}" stroke-width="${k%5?1.5:2.5}" stroke-linecap="round"/>`;}
+  const end=pt(a0+sw*Math.max(v,0.001));
+  return `<svg viewBox="-8 -8 216 216"><defs><linearGradient id="ga" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#c9842c"/><stop offset=".6" stop-color="#f3c862"/><stop offset="1" stop-color="#fff1c4"/></linearGradient>
+   <filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+   <path d="${arc(a0,a0+sw)}" fill="none" stroke="#212b4c" stroke-width="11" stroke-linecap="round"/>
+   ${v>0?`<path d="${arc(a0,a0+sw*v)}" fill="none" stroke="url(#ga)" stroke-width="11" stroke-linecap="round" filter="url(#gl)"/><circle cx="${end[0]}" cy="${end[1]}" r="6.5" fill="#fff8e1" filter="url(#gl)"/>`:''}${ticks}</svg>`;
+}
+function barColor(s){return s==null?'var(--low)':s>=7?'var(--good)':s>=5.5?'var(--gold)':s>=4?'var(--sev)':'var(--fatal)';}
+
+function show(d,fb,rating){
+  state.cur=d;state.fb={};
+  for(const[k,v]of Object.entries(fb||{}))state.fb[k]={...v};
+  showPreview('/api/image/'+d.image_id);
+  const s=d.scores,f=d.final||{},sy=d.sycophancy||{};
+  const dims=d.sections.filter(x=>x.score!=null&&!x.tile);
+  let h=`<div class="card"><div class="hero">
+    <div class="gauge">${gauge(s.judge)}<div class="num"><b>${fmt(s.judge)}</b><span>${esc(f.level||'')}</span><small>${esc(d.engine==='deepseek'?'DeepSeek':'本地')} · ${d.mode==='detailed'?'详细':'简略'}</small></div></div>
+    <div><p class="verdict">${esc(f.verdict)}</p><div class="sub">${esc(f.score_rationale)}</div>
+      <div class="minis">
+        <div class="mini"><span>校准后分数</span><b>${fmt(s.judge_calibrated)}</b><em>${d.calibration?`偏差 ${d.calibration.bias>0?'+':''}${d.calibration.bias}`:'样本不足'}</em></div>
+        <div class="mini"><span>你的口味预测</span><b>${fmt(s.personal)}</b><em>${s.personal==null?'未训练':''}</em></div>
+        <div class="mini"><span>大众美学分</span><b>${fmt(s.laion)}</b><em>LAION 参考</em></div>
+      </div></div></div>
+    <div class="syc"><div class="meter"><div class="sub">谄媚风险</div><b style="color:${sy.level==='低'?'var(--good)':sy.level==='中'?'var(--mid)':'var(--fatal)'}">${esc(sy.level)} · ${fmt(sy.index)}</b>
+      <div class="bar"><i style="left:calc(${Math.min(100,sy.index||0)}% - 2px)"></i></div></div>
+      <div style="flex:1"><div class="sub">有效缺点 ${fmt(sy.n_flaws)} 条 · 有效优点 ${fmt(sy.n_strengths)} 条</div>
+      ${(sy.warnings||[]).length?`<ul>${sy.warnings.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:'<div class="sub" style="color:var(--good)">未检测到讨好迹象</div>'}
+      ${f.self_check?`<div class="sub" style="margin-top:4px">审核员自查：${esc(f.self_check)}</div>`:''}</div></div>
+  </div>`;
+  if(dims.length)h+=`<div class="card"><h3>维度得分</h3><div class="dims">${dims.map(x=>`<div class="dim" data-sec="${esc(x.name)}"><span>${esc(x.name)}</span><div class="t"><i style="width:${x.score*10}%;background:${barColor(x.score)}"></i></div><b>${x.score}</b></div>`).join('')}</div></div>`;
+  if((f.priority_fixes||[]).length)h+=`<div class="card"><h3>改进优先级 <span class="sub">— 改了提升最大的排最前</span></h3><ol class="fixes">${f.priority_fixes.map(x=>`<li><div><b>${esc(x.title)}</b><div class="sub">${esc(x.why)}</div><div style="margin-top:4px">${esc(x.how)}</div></div></li>`).join('')}</ol></div>`;
+  if((f.key_strengths||[]).length)h+=`<div class="card"><h3>真正成立的优点</h3><div class="chips">${f.key_strengths.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div></div>`;
+  if(d.overview&&d.overview.subject)h+=`<div class="card"><h3>画面观察 <span class="sub">${esc(d.overview.category)}</span></h3><div class="ov"><span>内容</span><div>${esc(d.overview.subject)}</div><span>风格</span><div>${esc(d.overview.style)}</div><span>意图</span><div>${esc(d.overview.intent)}</div><span>第一眼</span><div>${esc(d.overview.first_impression)}</div></div></div>`;
+  h+=`<div class="card"><h3>逐条评语 <span class="sub">— 点「不同意」告诉它哪里错了</span></h3>`;
+  d.sections.forEach((sec,i)=>{
+    const nf=sec.flaws.filter(x=>!x.rejected).length,ns=sec.strengths.filter(x=>!x.rejected).length;
+    h+=`<details class="sec" id="sec-${esc(sec.name)}" ${i<3||d.mode==='brief'?'open':''}><summary>${esc(sec.name)}${sec.score!=null?` <span class="sc">${sec.score}</span>`:''}<span class="sub">${nf} 缺点 · ${ns} 优点${sec.summary?' · '+esc(sec.summary):''}</span></summary>`;
+    if(sec.error)h+=`<div class="flag">该项失败：${esc(sec.error)}</div>`;
+    for(const x of sec.flaws)h+=item(x,'flaw');
+    for(const x of sec.strengths)h+=item(x,'strength');
+    h+='</details>';
+  });
+  h+='</div>';
+  h+=`<div class="card"><h3>客观测量</h3><table class="st">${Object.entries(d.stats||{}).map(([k,v])=>`<tr><td class="sub">${esc(STATN[k]||k)}</td><td>${esc(v)}</td></tr>`).join('')}</table></div>`;
+  $('#result').innerHTML=h;
+  $$('.dim').forEach(el=>el.onclick=()=>{const t=document.getElementById('sec-'+el.dataset.sec);if(t){t.open=true;t.scrollIntoView({behavior:'smooth',block:'start'});}});
+  $('#rateCard').style.display='';
+  const r=rating||(s.user!=null?{score:s.user,comment:''}:null);
+  $('#myScore').value=r?r.score:(s.judge||5);$('#myScoreV').textContent=$('#myScore').value;$('#myComment').value=r?r.comment||'':'';
+  $('#fbMsg').textContent='';
+  bindItems();
+  document.querySelector('main').scrollTo({top:0,behavior:'smooth'});
+}
+const STATN={width:'宽',height:'高',megapixels:'像素（百万）',aspect:'宽高比',brightness_mean:'平均亮度',contrast_std:'明暗对比',highlight_clip_pct:'高光溢出 %',shadow_clip_pct:'暗部死黑 %',saturation_mean:'平均饱和度',colorfulness:'色彩丰富度',warm_cool_bias:'冷暖倾向',sharpness_laplacian_var:'清晰度',tonal_range_used_pct:'影调范围 %'};
+function item(x,kind){
+  const isF=kind==='flaw',fb=state.fb[x.id]||{},c=isF?SEVC[x.severity]||'var(--low)':'var(--good)';
+  const sevc=x.severity_from?`<div class="flag">严重度由「${esc(x.severity_from)}」改为「${esc(x.severity)}」：${esc(x.severity_reason)}</div>`:'';
+  return `<div class="item ${x.rejected?'rej':''}" style="--c:${c}" data-id="${esc(x.id)}" data-kind="${kind}" data-text="${esc(isF?x.issue:x.point)}">
+   <div class="main"><span class="tag">${isF?esc(x.severity):'优点'}</span><span class="iid">${esc(x.id)}</span>${esc(isF?x.issue:x.point)}</div>
+   <div class="meta"><span>位置</span><div>${esc(x.location)}</div><span>证据</span><div>${esc(x.evidence)}</div>${isF&&x.fix?`<span>改法</span><div>${esc(x.fix)}</div>`:''}</div>
+   ${x.rejected?`<div class="flag">${esc(x.rejected)}</div>`:''}${sevc}${(x.flags||[]).map(t=>`<div class="flag">⚠ ${esc(t)}</div>`).join('')}
+   <div class="fb"><button class="agree ${fb.verdict==='agree'?'on':''}">同意</button><button class="disagree ${fb.verdict==='disagree'?'on':''}">不同意</button><input placeholder="补充 / 理由（可选）" value="${esc(fb.note||'')}"></div></div>`;
+}
+function bindItems(){
+  $$('#result .item').forEach(el=>{
+    const id=el.dataset.id,get=()=>state.fb[id]=state.fb[id]||{kind:el.dataset.kind,text:el.dataset.text};
+    el.querySelectorAll('.fb button').forEach(b=>b.onclick=()=>{const o=get(),v=b.classList.contains('agree')?'agree':'disagree';o.verdict=o.verdict===v?'':v;
+      el.querySelectorAll('.fb button').forEach(x=>x.classList.toggle('on',x.classList.contains(o.verdict)&&o.verdict!==''));});
+    el.querySelector('.fb input').oninput=e=>{get().note=e.target.value;};
+  });
+}
+$('#myScore').oninput=e=>$('#myScoreV').textContent=e.target.value;
+$('#submitFb').onclick=async()=>{
+  const d=state.cur;if(!d)return;
+  const items=Object.entries(state.fb).filter(([k,v])=>v.verdict||v.note).map(([id,v])=>({id,kind:v.kind||'',text:v.text||'',verdict:v.verdict||'',note:v.note||''}));
+  if(items.length)await post('/api/item_feedback',{critique_id:d.critique_id,image_id:d.image_id,items});
+  const r=await post('/api/rate',{image_id:d.image_id,score:+$('#myScore').value,comment:$('#myComment').value});
+  let m=`已保存（${items.length} 条逐项反馈）`;
+  if(r.trained&&r.trained.ok){const t=r.trained;m+=`，口味模型已更新`;if(t.cv_mae_model!=null)m+=`：误差 ${t.cv_mae_model}（基线 ${t.cv_mae_baseline}）`;}
+  $('#fbMsg').textContent=m;toast(m);loadStatus();
+};
+
+// ---------- 图库 ----------
+async function loadLib(){
+  const L=await fetch('/api/library?sort='+$('#sort').value).then(r=>r.json());
+  $('#libCount').textContent=`共 ${L.length} 张`;
+  $('#lib').innerHTML=L.length?L.map(o=>`<div class="th" data-id="${o.id}"><img loading="lazy" src="/api/image/${o.id}"><div class="ov2">${o.judge!=null?`<span class="badge g">裁判 ${o.judge}</span>`:''}${o.user!=null?`<span class="badge">你 ${o.user}</span>`:''}${o.personal!=null?`<span class="badge">口味 ${o.personal}</span>`:''}<span class="badge">大众 ${fmt(o.laion)}</span></div></div>`).join('')
+    :'<div class="card empty" style="grid-column:1/-1;min-height:260px"><b>图库还是空的</b><div>评审过的图会自动进来，也可以在上面导入整个文件夹。</div></div>';
+  $$('#lib .th').forEach(el=>el.onclick=()=>openLib(el.dataset.id));
+}
+$('#sort').onchange=loadLib;
+async function openLib(id){
+  go('judge');
+  const c=await fetch('/api/critique/'+id).then(r=>r.json());
+  if(c.data)show(c.data,c.feedback,c.rating);
+  else{showPreview('/api/image/'+id);$('#result').innerHTML=`<div class="card empty"><img src="/logo.png" alt=""><b>这张图还没评审过</b><div class="row" style="margin-top:12px"><button class="btn" onclick="reAnalyze('${id}')">用当前引擎和深度评审</button></div></div>`;$('#rateCard').style.display='none';}
+}
+window.reAnalyze=id=>{const fd=new FormData();fd.append('mode',state.mode);fd.append('engine',state.engine);fd.append('context',$('#ctx').value);runAnalyze('/api/reanalyze/'+id,fd);};
+$('#importBtn').onclick=async()=>{
+  const folder=$('#folder').value.trim();if(!folder)return;$('#importBtn').disabled=true;$('#log2').textContent='';
+  try{await stream('/api/import_folder',new Blob([JSON.stringify({folder,recursive:$('#recur').checked})],{type:'application/json'}),ev=>{
+    if(ev.type==='progress'){$('#log2').textContent=ev.msg;if(ev.total)$('#bar2').style.width=(100*(ev.done||0)/ev.total)+'%';}
+    if(ev.type==='error')$('#log2').textContent='✖ '+ev.msg;
+    if(ev.type==='result'){$('#log2').textContent=`导入完成：成功 ${ev.data.ranked.length}，失败 ${ev.data.failed.length}`;loadLib();}
+  });}catch(e){$('#log2').textContent='✖ '+e.message}
+  $('#importBtn').disabled=false;
+};
+
+// ---------- 二选一 ----------
+let pairCur=null;
+async function loadPair(){
+  const r=await fetch('/api/pair');if(!r.ok){$('#pairMsg').textContent=(await r.json()).detail;return;}
+  pairCur=await r.json();$('#pa').src='/api/image/'+pairCur.a;$('#pb').src='/api/image/'+pairCur.b;
+}
+async function vote(w,l){const r=await post('/api/pair',{win:w,lose:l});
+  if(r.trained&&r.trained.ok){const t=r.trained;$('#pairMsg').textContent=`已学 ${t.n_pairs} 次`+(t.cv_pair_accuracy!=null?` · 猜中你的选择 ${(t.cv_pair_accuracy*100).toFixed(0)}%（只看大众分 ${(t.pair_accuracy_baseline*100).toFixed(0)}%）`:'');}
+  loadPair();}
+$('#pka').onclick=()=>pairCur&&vote(pairCur.a,pairCur.b);
+$('#pkb').onclick=()=>pairCur&&vote(pairCur.b,pairCur.a);
+$('#pskip').onclick=loadPair;$('#ptie').onclick=loadPair;
+document.addEventListener('keydown',e=>{if(!$('#p-pair').classList.contains('on')||e.target.matches('input,textarea'))return;
+  if(e.key==='ArrowLeft')$('#pka').click();else if(e.key==='ArrowRight')$('#pkb').click();else if(e.key===' '){e.preventDefault();loadPair();}});
+
+// ---------- 设置 ----------
+$('#saveCfg').onclick=async()=>{const b={};for(const k of ['ollama_url','ollama_model','deepseek_base_url','deepseek_model','deepseek_api_key'])b[k]=$('#c_'+k).value.trim();
+  b.temperature=parseFloat($('#c_temperature').value)||0.3;await post('/api/config',b);$('#c_deepseek_api_key').value='';toast('设置已保存');loadStatus();};
+$('#saveTaste').onclick=async()=>{await post('/api/config',{taste_notes:$('#c_taste_notes').value});toast('偏好已保存');loadStatus();};
+$('#trainBtn').onclick=async()=>{const t=await post('/api/train',{});$('#trainRep').textContent=t.ok?`训练完成：${t.n_ratings} 打分 + ${t.n_pairs} 对比`+(t.cv_mae_model!=null?`，误差 ${t.cv_mae_model}（基线 ${t.cv_mae_baseline}）`:''):t.msg;loadStatus();};
+</script>
+</body>
+</html>
