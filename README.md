@@ -84,4 +84,4 @@ build.ps1     编译桌面程序
 
 ## 许可
 
-[MIT](LICENSE)
+[AGPL-3.0](LICENSE)
