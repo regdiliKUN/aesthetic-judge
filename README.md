@@ -1,3 +1,5 @@
+**简体中文** | [English](README.en.md) | [日本語](README.ja.md)
+
 <p align="center"><img src="launcher/icon_512.png" width="140" alt="审美裁判"></p>
 
 <h1 align="center">审美裁判 · Aesthetic Judge</h1>
